@@ -22,10 +22,22 @@ public class DefaultWebhookClient implements WebhookClient {
 
     private final AsyncWebhookDispatcher dispatcher;
 
+    /**
+     * Creates a client backed by the given dispatcher.
+     *
+     * @param dispatcher handles signing, HTTP delivery, retry, and circuit-breaking for
+     *                   events that pass the subscription check; must not be {@code null}
+     */
     public DefaultWebhookClient(AsyncWebhookDispatcher dispatcher) {
         this.dispatcher = dispatcher;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Short-circuits to a {@link WebhookDeliveryResult#skipped skipped} result without
+     * delegating to the dispatcher when the event type is not subscribed at the endpoint.
+     */
     @Override
     public CompletableFuture<WebhookDeliveryResult> sendAsync(WebhookEvent event, WebhookEndpoint endpoint) {
         WebhookDeliveryResult skipped = checkSubscription(event, endpoint);
@@ -33,6 +45,12 @@ public class DefaultWebhookClient implements WebhookClient {
         return dispatcher.dispatch(event, endpoint);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Same subscription short-circuit as {@link #sendAsync}, otherwise blocks on the
+     * dispatcher's future.
+     */
     @Override
     public WebhookDeliveryResult send(WebhookEvent event, WebhookEndpoint endpoint) {
         WebhookDeliveryResult skipped = checkSubscription(event, endpoint);

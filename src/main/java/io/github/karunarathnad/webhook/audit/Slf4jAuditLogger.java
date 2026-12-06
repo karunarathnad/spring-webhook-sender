@@ -14,6 +14,12 @@ public class Slf4jAuditLogger implements AuditLogger {
 
     private static final Logger log = LoggerFactory.getLogger("webhook.audit");
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Logs at {@code INFO} when {@link WebhookAuditRecord#success()} is {@code true},
+     * {@code WARN} otherwise, to the {@code webhook.audit} logger.
+     */
     @Override
     public void log(WebhookAuditRecord record) {
         String msg = "webhook_delivery eventId={} eventType={} endpointId={} targetUrl={} " +

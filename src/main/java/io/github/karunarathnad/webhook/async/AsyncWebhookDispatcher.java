@@ -31,6 +31,13 @@ public class AsyncWebhookDispatcher {
     private final WebhookHttpSender httpSender;
     private final WebhookDeliveryListener deliveryListener;
 
+    /**
+     * Creates a dispatcher backed by the given executor.
+     *
+     * @param executor         the thread pool deliveries are submitted to; must not be {@code null}
+     * @param httpSender       performs the actual HTTP delivery once a task is picked up; must not be {@code null}
+     * @param deliveryListener notified of the final outcome when the queue is full; must not be {@code null}
+     */
     public AsyncWebhookDispatcher(ThreadPoolTaskExecutor executor, WebhookHttpSender httpSender,
                                    WebhookDeliveryListener deliveryListener) {
         this.executor = executor;
@@ -38,6 +45,18 @@ public class AsyncWebhookDispatcher {
         this.deliveryListener = deliveryListener;
     }
 
+    /**
+     * Submits the delivery of a single event to the executor.
+     *
+     * <p>Returns immediately with a future that completes once {@code httpSender} finishes
+     * the HTTP call, including all retry attempts. If the executor's queue is full, the
+     * event is dropped and the returned future completes right away with a failure result —
+     * see the class-level documentation for details.
+     *
+     * @param event    the event to deliver; must not be {@code null}
+     * @param endpoint the target endpoint configuration; must not be {@code null}
+     * @return a future that completes with the delivery outcome; never {@code null}
+     */
     public CompletableFuture<WebhookDeliveryResult> dispatch(WebhookEvent event, WebhookEndpoint endpoint) {
         log.debug("Dispatching webhook eventId={} eventType={} endpointId={}",
                 event.eventId(), event.eventType(), endpoint.id());
@@ -62,6 +81,10 @@ public class AsyncWebhookDispatcher {
         }
     }
 
+    /**
+     * Shuts down the backing executor, letting already-submitted deliveries finish
+     * rather than interrupting them.
+     */
     public void shutdown() {
         executor.shutdown();
     }

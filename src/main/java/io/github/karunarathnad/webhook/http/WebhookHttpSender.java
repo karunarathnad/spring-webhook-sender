@@ -61,6 +61,17 @@ public class WebhookHttpSender {
     private final RetryRegistry retryRegistry;
     private final int maxPayloadSizeBytes;
 
+    /**
+     * Creates a sender, building its per-endpoint circuit-breaker and retry registries
+     * from the given properties.
+     *
+     * @param restClient        performs the outgoing HTTP calls; must not be {@code null}
+     * @param signatureStrategy computes the signature header for each request; must not be {@code null}
+     * @param objectMapper      serialises the event to JSON for the request body; must not be {@code null}
+     * @param auditLogger       records one entry per delivery attempt; must not be {@code null}
+     * @param deliveryListener  notified once with the final outcome of each delivery; must not be {@code null}
+     * @param properties        supplies the payload size limit and retry/circuit-breaker configuration; must not be {@code null}
+     */
     public WebhookHttpSender(RestClient restClient,
                               SignatureStrategy signatureStrategy,
                               ObjectMapper objectMapper,
@@ -77,6 +88,18 @@ public class WebhookHttpSender {
         this.retryRegistry = buildRetryRegistry(properties.getRetry());
     }
 
+    /**
+     * Delivers a single event to the endpoint, applying the endpoint's circuit breaker
+     * and retry policy around each attempt.
+     *
+     * <p>Never throws: exhausted retries, an open circuit breaker, and any other failure
+     * all resolve to a failure {@link WebhookDeliveryResult}, after which the configured
+     * {@link WebhookDeliveryListener} is notified exactly once.
+     *
+     * @param event    the event to deliver; must not be {@code null}
+     * @param endpoint the target endpoint configuration; must not be {@code null}
+     * @return the final delivery outcome; never {@code null}
+     */
     public WebhookDeliveryResult send(WebhookEvent event, WebhookEndpoint endpoint) {
         CircuitBreaker cb = circuitBreakerRegistry.circuitBreaker(endpoint.id());
         Retry retry = retryRegistry.retry(endpoint.id());
