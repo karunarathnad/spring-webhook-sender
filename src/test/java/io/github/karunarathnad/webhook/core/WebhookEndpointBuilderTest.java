@@ -1,6 +1,8 @@
 package io.github.karunarathnad.webhook.core;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.Map;
 import java.util.Set;
@@ -89,6 +91,22 @@ class WebhookEndpointBuilderTest {
 
         assertThatThrownBy(() -> builder.headers(Map.of("Content-Type", "text/plain")))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "Content-Type", "content-type", "CONTENT-TYPE",
+            "Accept", "accept", "ACCEPT",
+            "X-Webhook-Signature", "x-webhook-signature", "X-WEBHOOK-SIGNATURE"
+    })
+    void headerRejectsEveryReservedNameRegardlessOfCase(String reservedName) {
+        WebhookEndpoint.Builder builder = WebhookEndpoint.builder()
+                .id("test")
+                .targetUrl("https://example.com");
+
+        assertThatThrownBy(() -> builder.header(reservedName, "value"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining(reservedName);
     }
 
     @Test

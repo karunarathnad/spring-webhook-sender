@@ -29,6 +29,13 @@ class HmacSha256SignatureStrategyTest {
     }
 
     @Test
+    void differentSecretsProduceDifferentSignaturesForTheSamePayload() {
+        String sig1 = strategy.sign("payload", "secret-one");
+        String sig2 = strategy.sign("payload", "secret-two");
+        assertThat(sig1).isNotEqualTo(sig2);
+    }
+
+    @Test
     void nullSecretReturnsNull() {
         assertThat(strategy.sign("payload", null)).isNull();
     }

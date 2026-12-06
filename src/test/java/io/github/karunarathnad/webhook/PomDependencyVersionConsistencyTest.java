@@ -16,13 +16,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * Guards against the example app silently drifting back onto a vulnerable transitive
  * dependency version: {@code example/pom.xml} overrides {@code httpclient5}, {@code httpcore5},
- * and {@code jackson-bom} to the same patched versions the root {@code pom.xml} pins for the
- * library itself (see SECURITY.md), and the two must be bumped together.
+ * {@code jackson-bom}, and {@code logback} to the same patched versions the root {@code pom.xml}
+ * pins for the library itself (see SECURITY.md), and the two must be bumped together.
  */
 class PomDependencyVersionConsistencyTest {
 
     private static final List<String> SHARED_VERSION_PROPERTIES =
-            List.of("httpclient5.version", "httpcore5.version", "jackson-bom.version");
+            List.of("httpclient5.version", "httpcore5.version", "jackson-bom.version", "logback.version");
 
     @Test
     void exampleAppPinsTheSamePatchedDependencyVersionsAsTheRootProject() throws Exception {
