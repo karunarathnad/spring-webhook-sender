@@ -44,6 +44,7 @@
         <httpclient5.version>5.6.5</httpclient5.version>
         <httpcore5.version>5.4.4</httpcore5.version>
         <jackson-bom.version>2.21.8</jackson-bom.version>
+        <logback.version>1.6.8</logback.version>
     </properties>
 
     <dependencyManagement>
@@ -85,6 +86,22 @@
                 <groupId>org.apache.httpcomponents.core5</groupId>
                 <artifactId>httpcore5-h2</artifactId>
                 <version>${httpcore5.version}</version>
+            </dependency>
+            <!-- Overrides logback-classic/logback-core, which spring-boot-dependencies still
+                 manages at 1.5.34 (CVE-2026-19880, CVSS 7.3): an MDC discriminator in a nested
+                 FileAppender can write outside its configured directory. No 1.5.x release fixes
+                 this — the fix first shipped in 1.6.3, and 1.6.8 is the latest 1.6.x patch with
+                 no known advisories. Both artifacts must move together: pinning logback-classic
+                 alone still leaves logback-core resolving to the vulnerable 1.5.34. -->
+            <dependency>
+                <groupId>ch.qos.logback</groupId>
+                <artifactId>logback-classic</artifactId>
+                <version>${logback.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>ch.qos.logback</groupId>
+                <artifactId>logback-core</artifactId>
+                <version>${logback.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
